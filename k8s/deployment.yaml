@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docuquery-rag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: docuquery-rag
+  template:
+    metadata:
+      labels:
+        app: docuquery-rag
+    spec:
+      containers:
+        - name: docuquery-api
+          image: docuquery-rag-docuquery-api:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: docuquery-secrets
+                  key: GEMINI_API_KEY
+            - name: GEMINI_MODEL
+              value: "gemini-3.5-flash-lite"
+            - name: EMBEDDING_MODEL
+              value: "gemini-embedding-001"
+            - name: CHROMA_DB_PATH
+              value: "/app/data/chroma_db"
+            - name: COLLECTION_NAME
+              value: "docuquery_chunks"
+          volumeMounts:
+            - name: chroma-storage
+              mountPath: /app/data/chroma_db
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: chroma-storage
+          persistentVolumeClaim:
+            claimName: chroma-pvc

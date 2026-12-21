@@ -1,0 +1,16 @@
+services:
+  docuquery-api:
+    build: .
+    container_name: docuquery-rag-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - CHROMA_DB_PATH=/app/data/chroma_db
+    volumes:
+      - chroma_data:/app/data/chroma_db
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
